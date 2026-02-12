@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <style>
+
+  .sidebar{
+    width: 250px;
+    height: 628px;
+    margin: 0px;
+    padding: 15px;
+    margin-top: -20px;
+    background-color: rgba(255, 255, 255, 0.102);
+    border-right: 0.2px solid rgba(255, 255, 255, 0.442);
+    
+  }
+
+  .sidesec{
+    margin-top: 20px;
+  }
+
+  .sidecolumn{
+    margin-left: 100px;
+    flex: 1;
+  }
+
+  #imgsebg{
+    width: 100%;
+    height: 65%;
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+  }
+
+  .temp{
+    width: 200px;
+    height: 120px;
+    background-color: black;
+    border: 0.2px solid rgba(255, 255, 255, 0.442);
+    border-radius: 10px;
+    margin: 20px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .temp:hover{
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .temp.selected{
+    border: 3px solid #667eea;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+  }
+
+  .tempin{
+    width: 100%;
+    height: 35%;
+    margin-top: -4px;
+    background-color: rgba(255, 255, 255, 0.594);
+    color: black;
+    border-bottom-left-radius: 9px;
+    border-bottom-right-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+
+  body.dark .tempin{
+    background-color: rgba(30, 41, 59, 0.9);
+    color: white;
+  }
+
+  .dashb{
+    display: flex;
+  }
+
+  .sidec1{
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .sidec2{
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  :root .sidebar{
+    background-color: rgba(136, 136, 136, 0.162);
+    border-right: 0.2px solid grey;
+  }
+
+  body.dark .sidebar{
+    background-color: rgba(255, 255, 255, 0.102);
+  }
+
+  body.dark #nameh{
+    margin-top: 10px; 
+    font-size: 30px;
+    color: #9b9aa8; 
+    
+  }
+
+  :root #nameh{
+    color: #000000c9; 
+    margin-top: 10px; 
+    font-size: 30px;
+  }
+
+  body.dark .sidebarbut{
+    color: rgba(255, 255, 255, 0.758);
+  }
+
+  body.dark .sidebarbut:hover{
+    background-color: #7b879c3a;
+    color: white;
+  }
+
+  :root .sidebarbut{
+    color: rgba(0, 0, 0, 0.711);
+  }
+
+  :root .sidebarbut:hover{
+    color: black;
+  }
+
+  .sidebarbut{
+    width: 100%;
+    height: 35px;
+    text-align: left;
+    padding-left: 10px;
+    background-color: transparent;
+    border: none;
+    margin-bottom: 10px;
+    font-size: 15px;
+    border: 0.2px solid transparent;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .sidebarbut:hover{
+    background-color: #6b778c36;
+    border-radius: 8px;
+  }
+
+  :root #imgmem{
+    filter: invert(0); 
+  }
+
+  body.dark #imgmem{
+    filter: invert(1);
+  }
+
+
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    color: black;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+
+
+  .modal-box {
+    background: #fff;
+    padding: 25px;
+    width: 400px;
+    border-radius: 10px;
+    animation: pop 0.3s ease;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-box h2 {
+    margin-bottom: 10px;
+    text-align: center;
+    font-size: 25px;
+    color: rgba(0, 0, 0, 0.753);
+  }
+
+  .modal-box input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover{
+    background: linear-gradient(135deg, #764ba2, #667eea);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+
+  .btn-cancel {
+    background: #cfd0d4;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .btn-delete {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-delete:hover{
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+  }
+
+  .projects-section {
+    margin: 20px 0 30px 0;
+  }
+
+  .projects-section h3 {
+    font-size: 18px;
+    color: #374151;
+    margin-bottom: 15px;
+  }
+
+  body.dark .projects-section h3 {
+    color: #e5e7eb;
+  }
+
+  .projects-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .project-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    text-decoration: none;
+    color: white;
+    min-width: 200px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    position: relative;
+  }
+
+  .project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+  }
+
+  .project-icon {
+    font-size: 32px;
+  }
+
+  .project-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .project-title {
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .project-deadline {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+
+  .project-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: none;
+    gap: 5px;
+  }
+
+  .project-card:hover .project-actions {
+    display: flex;
+  }
+
+  .project-action-btn {
+    background: rgba(0, 0, 0, 0.414);
+    border: none;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    
+  }
+
+  .project-action-btn:hover {
+    background: rgba(0, 0, 0, 0.633);
+    transform: scale(1.1);
+  }
+
+  .no-projects {
+    text-align: center;
+    padding: 30px;
+    color: #64748b;
+  }
+
+  body.dark .no-projects {
+    color: #94a3b8;
+  }
+
+  .no-projects p {
+    margin: 5px 0;
+  }
+
+  /* Template section styling */
+  .templates-section {
+    margin-top: 30px;
+  }
+
+  .templates-section h2 {
+    font-size: 24px;
+    color: #374151;
+    margin-bottom: 20px;
+  }
+
+  body.dark .templates-section h2 {
+    color: #e5e7eb;
+  }
+
+  .template-preview {
+    width: 200px;
+    height: 120px;
+    border-radius: 10px;
+    margin: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: relative;
+    border: 3px solid transparent;
+  }
+
+  .template-preview:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  }
+
+  .template-preview.selected {
+    border-color: #667eea;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+  }
+
+  .template-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .template-preview .template-name {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    color: white;
+    padding: 20px 10px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* Background preview container */
+  .bg-preview-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .bg-preview {
+    width: 80px;
+    height: 60px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 3px solid transparent;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .bg-preview:hover {
+    transform: scale(1.1);
+  }
+
+  .bg-preview.selected {
+    border-color: #667eea;
+    box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+  }
+
+  .bg-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Board preview section */
+  .board-preview {
+    margin-top: 30px;
+    padding: 20px;
+    border-radius: 15px;
+    min-height: 300px;
+    transition: all 0.3s ease;
+  }
+
+  .board-preview h3 {
+    margin-bottom: 15px;
+    color: #374151;
+  }
+
+  body.dark .board-preview h3 {
+    color: #e5e7eb;
+  }
+
+  .board-columns {
+    display: flex;
+    gap: 15px;
+  }
+
+  .board-column {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 10px;
+    padding: 15px;
+    min-height: 150px;
+  }
+
+  body.dark .board-column {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .board-column h4 {
+    font-size: 14px;
+    margin-bottom: 10px;
+    color: #374151;
+  }
+
+  body.dark .board-column h4 {
+    color: #e5e7eb;
+  }
+
+  .board-task {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    font-size: 13px;
+  }
+
+  body.dark .board-task {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+  }
+
+  /* Start project button */
+  .start-project-btn {
+    display: inline-block;
+    margin-top: 0px;
+    padding: 1px;
+    border: 2px solid white;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .start-project-btn:hover {
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+    transform: scale(1.1);
+    border-color: #667eea;
+    border: 3px solid #667eea;
+    padding: 0px 1px;
+    box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+  }
+
+  /* Template selector in modal */
+  .template-selector {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .template-option {
+    width: 60px;
+    height: 45px;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .template-option:hover {
+    transform: scale(1.1);
+    border-color: #667eea;
+    box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+  }
+
+  .template-option.selected {
+    border-color: #667eea;
+    box-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+  }
+
+  .template-option img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .selected-bg-display {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 15px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Section divider */
+  .section-divider {
+    margin: 30px 0;
+    border-top: 2px solid #e2e8f0;
+  }
+
+  body.dark .section-divider {
+    border-color: #334155;
+  }
+
+  /* Owner badge */
+  .owner-badge {
+    background: rgba(255, 255, 255, 0.3);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    margin-top: 4px;
+  }
+
+  /* Profile Modal Styles */
+  .profile-modal-box {
+    background: #fff;
+    padding: 30px;
+    width: 450px;
+    border-radius: 15px;
+    animation: pop 0.3s ease;
+  }
+
+  .profile-modal-box h2 {
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 28px;
+    color: rgba(0, 0, 0, 0.753);
+  }
+
+  .profile-photo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 25px;
+  }
+
+  .profile-photo {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #667eea;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .profile-photo-upload {
+    display: none;
+  }
+
+  .profile-photo-label {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .profile-photo-label:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+
+  .profile-info {
+    margin-bottom: 20px;
+  }
+
+  .profile-info label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #374151;
+    font-size: 14px;
+  }
+
+
+
+  .profile-info input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    font-size: 15px;
+    transition: all 0.3s ease;
+  }
+
+  .profile-info input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+  }
+
+
+
+  .profile-email {
+    padding: 12px 15px;
+    border-radius: 8px;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-size: 15px;
+    border: 1px solid #e5e7eb;
+  }
+
+
+  .profile-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+  }
+
+  .profile-btn {
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .profile-btn-save {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+  }
+
+  .profile-btn-save:hover {
+    transform: translateY(-px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  }
+
+  .profile-btn-close {
+    background: #e5e7eb;
+    color: #374151;
+    border: none;
+  }
+
+  .profile-btn-close:hover {
+    background: #d1d5db;
+  }
+
+
+  </style>
+</head>
+<body>
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashb">
+  <div class="sidebar">
+    <div class="sidesec">
+      <a href="/" style="text-decoration: none;"><button class="sidebarbut"><img src="/static/img/home.png" alt="add-member" height="16px" style="margin-right: 10px;" id="imgmem">Home</button></a>
+      <button title="New" class="sidebarbut" onclick="openProjectModal()"><img src="/static/img/archive.png" alt="add-member" height="16px" style="margin-right: 10px;" id="imgmem">Create New Project</button>
+      <button title="Profile" class="sidebarbut" onclick="openProfileModal()"><img src="/static/img/user.png" alt="profile" height="16px" style="margin-right: 10px;" id="imgmem">Profile</button>
+      <a href="/logout" style="text-decoration: none;"><button class="sidebarbut"><img src="/static/img/logout.png" alt="logout" height="16px" style="margin-right: 10px;" id="imgmem">Logout</button></a>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="modal-overlay">
+  <div class="profile-modal-box">
+    <h2>My Profile</h2>
+    
+    <div class="profile-photo-container">
+      <img id="profilePhotoPreview" src="/static/img/user.png" alt="Profile Photo" class="profile-photo">
+      <label for="profilePhotoInput" class="profile-photo-label">
+        📷 Change Photo
+      </label>
+      <input type="file" id="profilePhotoInput" class="profile-photo-upload" accept="image/*" onchange="previewProfilePhoto(event)">
+    </div>
+
+    <div class="profile-info">
+      <label for="profileName">Name</label>
+      <input type="text" id="profileName" placeholder="Your Name">
+    </div>
+
+    <div class="profile-info">
+      <label for="profileEmail">Email</label>
+      <div id="profileEmail" class="profile-email"></div>
+    </div>
+
+    <div class="profile-actions">
+      <button type="button" class="profile-btn profile-btn-close" onclick="closeProfileModal()">Cancel</button>
+      <button type="button" class="profile-btn profile-btn-save" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="projectModal" class="modal-overlay">
+  <div class="modal-box">
+    <h2>Create New Project</h2>
+    <hr><br>
+
+    <form method="POST" action="/create-project" id="createProjectForm">
+      <input
+        type="text"
+        name="title"
+        placeholder="Project Title"
+        required
+      />
+
+      <input
+        type="date"
+        name="deadline"
+        required
+      />
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary">Create Project</button>
+        <button type="button" class="btn-cancel" onclick="closeProjectModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Project Modal -->
+<div id="editProjectModal" class="modal-overlay">
+  <div class="modal-box">
+    <h2>Edit Project</h2>
+    <hr><br>
+
+    <form id="editProjectForm">
+      <input type="hidden" id="editProjectId" name="project_id">
+      <input
+        type="text"
+        id="editProjectTitle"
+        name="title"
+        placeholder="Project Title"
+        required
+      />
+
+      <input
+        type="date"
+        id="editProjectDeadline"
+        name="deadline"
+        required
+      />
+
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary">Save Changes</button>
+        <button type="button" class="btn-cancel" onclick="closeEditProjectModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Project Confirmation Modal -->
+<div id="deleteProjectModal" class="modal-overlay">
+  <div class="modal-box">
+    <h2>Delete Project</h2>
+    <hr><br>
+    <p style="text-align: center; margin-bottom: 20px;">Are you sure you want to delete this project? All tasks will be permanently removed.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-delete" onclick="confirmDeleteProject()">Delete</button>
+      <button type="button" class="btn-cancel" onclick="closeDeleteProjectModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+
+  <div class="sidecolumn">
+
+    <h2 id="nameh">Welcome, {{ name }} 👋</h2>
+    
+    <!-- Owned Projects -->
+    <div class="projects-section">
+      <h3>My Projects</h3>
+      <div class="projects-grid">
+        {% for project in owned_projects %}
+        <a href="/board/{{ project[0] }}" class="project-card">
+          <div class="project-icon"><img src="/static/img/folder.png" alt="group" height="50px" style="margin-bottom: -17px;"></div>
+          <div class="project-info">
+            <span class="project-title">{{ project[2] }}</span>
+            <span class="project-deadline">📅{{ project[3] }}</span>
+            <span class="owner-badge">Owner</span>
+          </div>
+          <div class="project-actions">
+            <button class="project-action-btn" onclick="event.preventDefault(); openEditProject({{ project[0] }}, '{{ project[1] }}', '{{ project[2] }}')" title="Edit"><img src="/static/img/edit.png" alt="" style="height: 18px; filter: invert(1);"></button>
+            <button class="project-action-btn" onclick="event.preventDefault(); openDeleteProject({{ project[0] }})" title="Delete"><img src="/static/img/bin.png" alt="" style="height: 18px; filter: invert(1);"></button>
+          </div>
+        </a>
+        {% else %}
+        <div class="no-projects">
+          <p>You haven't created any projects yet!</p><br>
+          
+          <button title="New" class="sidebarbut" onclick="openProjectModal()"><img src="/static/img/archive.png" alt="add-member" height="16px" style="margin-right: 10px;" id="imgmem">Create New Project</button>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Shared Projects -->
+    {% if member_projects %}
+    <div class="section-divider"></div>
+    <div class="projects-section">
+      <h3 style="margin-top: -15px;">Shared With Me</h3>
+      <div class="projects-grid">
+        {% for project in member_projects %}
+        <a href="/board/{{ project[0] }}" class="project-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+          <div class="project-icon"><img src="/static/img/group.png" alt="group" height="45px" style="margin-bottom: -10px;"></div>
+          <div class="project-info">
+            <span class="project-title">{{ project[2] }}</span>
+            <span class="project-deadline">📅 {{ project[3] }}</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+
+
+{% for project in owned_projects %}
+
+<div class="section-divider"></div>
+    <div class="templates-section">
+      <h2 style="margin-top: -15px;">Choose a Background</h2>
+      <p style="color: #64748b; margin-bottom: 20px;">Select a background for your project board</p>
+       
+      <div class="bg-preview-container">
+        <a class="start-project-btn" onclick="startWithTemplate()">
+          <div class="bg-preview" onclick="selectBg('template-co', '/static/img/tempimg1.webp')">
+          <img src="/static/img/tempimg1.webp" alt="Template 1">
+        </div></a>
+        <a class="start-project-btn" onclick="startWithTemplate()">
+        <div class="bg-preview" onclick="selectBg('template-lo', '/static/img/tempimg3.avif')">
+          <img src="/static/img/tempimg3.avif" alt="Template 2">
+        </div></a>
+        <a class="start-project-btn" onclick="startWithTemplate()">
+        <div class="bg-preview" onclick="selectBg('template-im', '/static/img/tempimg4.jpeg')">
+          <img src="/static/img/tempimg4.jpeg" alt="Template 3">
+        </div></a>
+        <a class="start-project-btn" onclick="startWithTemplate()">
+        <div class="bg-preview" onclick="selectBg('template-im5', '/static/img/img5.jpg')">
+          <img src="/static/img/img5.jpg" alt="Template 4">
+        </div></a>
+        <a class="start-project-btn" onclick="startWithTemplate()">
+        <div class="bg-preview" onclick="selectBg('imglogo', '/static/img/logo.png')">
+          <img src="/static/img/tempimg6.avif" alt="Template 5">
+        </div></a>
+        <a class="start-project-btn" onclick="startWithTemplate()">
+        <div class="bg-preview" onclick="selectBg('imglogo2', '/static/img/img2.png')">
+          <img src="/static/img/tempimg7.jpg" alt="Template 6">
+        </div></a>
+                <a class="start-project-btn" onclick="startWithTemplate()">
+        <div class="bg-preview" onclick="selectBg('tempimg9', '/static/img/img2.png')">
+          <img src="/static/img/tempimg9.jpg" alt="Template 6">
+        </div></a>
+                <a class="start-project-btn" onclick="startWithTemplate()">
+        <div class="bg-preview" onclick="selectBg('tempimg10', '/static/img/img2.png')">
+          <img src="/static/img/tempimg11.avif" alt="Template 6">
+        </div></a>
+      </div>
+    {% else %}
+    
+
+{% endfor %}
+      
+
+
+      <!-- Preview of selected background -->
+
+
+<script>
+  let selectedTemplate = localStorage.getItem("selectedBoardTemplate") || "template-co";
+  let deleteProjectId = null;
+
+  // Profile Functions
+  function openProfileModal() {
+    fetch("/get-profile")
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById("profileName").value = data.user.name;
+          document.getElementById("profileEmail").textContent = data.user.email;
+          document.getElementById("profilePhotoPreview").src = data.user.profile_photo || "/static/img/user.png";
+          selectedProfilePhoto = null;
+          document.getElementById("profileModal").style.display = "flex";
+        } else {
+          alert(data.error || "Failed to load profile");
+        }
+      })
+      .catch(err => {
+        console.error("Error loading profile:", err);
+        alert("Failed to load profile");
+      });
+  }
+
+  function closeProfileModal() {
+    document.getElementById("profileModal").style.display = "none";
+  }
+
+  function previewProfilePhoto(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.getElementById("profilePhotoPreview").src = e.target.result;
+        selectedProfilePhoto = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function saveProfile() {
+    const name = document.getElementById("profileName").value;
+    
+    fetch("/update-profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: name,
+        profile_photo: selectedProfilePhoto
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        closeProfileModal();
+        location.reload();
+      } else {
+        alert(data.error || "Failed to update profile");
+      }
+    })
+    .catch(err => {
+      console.error("Error saving profile:", err);
+      alert("Failed to save profile");
+    });
+  }
+
+  // Template selection function
+  function selectTemplate(templateName, element) {
+    document.getElementById("selectedTemplate").value = templateName;
+    selectedTemplate = templateName;
+    alert("Background Selected");
+    
+    // Update UI
+    document.querySelectorAll(".template-option").forEach(opt => opt.classList.remove("selected"));
+    element.classList.add("selected");
+    alert("Background Selected ");
+  }
+
+  function selectBg(templateName, bgImage) {
+    localStorage.setItem("selectedBoardTemplate", templateName);
+    localStorage.setItem("taskprogBg", bgImage);
+    selectedTemplate = templateName;
+    succ = none
+    
+    // Update UI
+    const previews = document.querySelectorAll(".bg-preview");
+    previews.forEach(preview => preview.classList.remove("selected"));
+    if (event && event.currentTarget) {
+      event.currentTarget.classList.add("selected");
+      succ = "background selected";
+      alert("Background Selected ");
+    }
+    
+    // Update hidden input
+    document.getElementById("selectedTemplate").value = templateName;
+    
+    
+    
+    // Show preview
+    const previewDiv = document.getElementById("selectedBgPreview");
+    if (previewDiv) {
+      previewDiv.style.display = "flex";
+      previewDiv.style.backgroundImage = `url(${bgImage})`;
+      previewDiv.style.backgroundSize = "cover";
+      previewDiv.style.backgroundPosition = "center";
+      
+    }
+  
+  }
+
+  function startWithTemplate() {
+    localStorage.setItem("selectedBoardTemplate", selectedTemplate);
+    alert("background Selected! - go to your project board.");
+  }
+
+  function openProjectModal() {
+    document.getElementById("projectModal").style.display = "flex";
+    // Highlight default template
+    setTimeout(() => {
+      const firstTemplate = document.querySelector(".template-option");
+      if (firstTemplate) {
+        selectTemplate("template-co", firstTemplate);
+      }
+    }, 100);
+  }
+
+  function closeProjectModal() {
+    document.getElementById("projectModal").style.display = "none";
+  }
+
+  // Edit Project Functions
+  function openEditProject(id, title, deadline) {
+    document.getElementById("editProjectId").value = id;
+    document.getElementById("editProjectTitle").value = title;
+    document.getElementById("editProjectDeadline").value = deadline;
+    document.getElementById("editProjectModal").style.display = "flex";
+  }
+
+  function closeEditProjectModal() {
+    document.getElementById("editProjectModal").style.display = "none";
+  }
+
+  document.getElementById("editProjectForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    
+    const title = document.getElementById("editProjectTitle").value;
+    const deadline = document.getElementById("editProjectDeadline").value;
+    const projectId = document.getElementById("editProjectId").value;
+    
+    fetch("/edit-project", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ project_id: projectId, title: title, deadline: deadline })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        closeEditProjectModal();
+        location.reload();
+      } else {
+        alert(data.error || "Failed to update project");
+      }
+    });
+  });
+
+  // Delete Project Functions
+  function openDeleteProject(id) {
+    deleteProjectId = id;
+    document.getElementById("deleteProjectModal").style.display = "flex";
+  }
+
+  function closeDeleteProjectModal() {
+    deleteProjectId = null;
+    document.getElementById("deleteProjectModal").style.display = "none";
+  }
+
+  function confirmDeleteProject() {
+    if (deleteProjectId) {
+      fetch("/delete-project", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ project_id: deleteProjectId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          closeDeleteProjectModal();
+          location.reload();
+        } else {
+          alert(data.error || "Failed to delete project");
+        }
+      });
+    }
+  }
+
+  // Close modals when clicking outside
+  window.onclick = function(event) {
+    if (event.target.classList.contains("modal-overlay")) {
+      event.target.style.display = "none";
+    }
+  };
+</script>
+
+
+{% endblock %}
+
+</body>
+</html>

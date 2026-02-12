@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+</head>
+<style>
+       body{
+        background-color: rgb(217, 228, 233);
+        text-align: center;
+       }
+       .login{
+           width: 350px;
+           background-color: white;
+           border:0.2px solid rgba(0, 0, 0, 0.376);
+           margin: auto;
+           padding: 20px;
+           border-radius: 15px;
+           margin-top: 8%;
+       }
+
+       input{
+        width: 100%;
+        font-size: 14px;
+        padding: 10px;
+        border-radius: 5px;
+        border:0.2px solid rgba(0, 0, 0, 0.376);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+       }
+
+       h2{
+        font-size: 40px;
+        color:rgba(0, 0, 255, 0.559);
+        margin-top: 0px;
+        margin-bottom: 15px;
+        
+       }
+
+       button{
+        font-size: 16px;
+        padding: 10px;
+        border-radius: 5px;
+        border:0.2px solid rgba(0, 0, 0, 0.376);
+        width: 100%;
+        margin-top: 10px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-weight: 500;
+       }
+
+       button:hover{
+        background-color: rgba(0, 0, 255, 0.339);
+       }
+
+       p{
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        font-size: 15.5px;
+        margin-top: 30px;
+       }
+
+       a{
+        text-decoration: none;
+        color: rgba(0, 0, 255, 0.719);
+       }
+
+       a:hover{
+        color: rgba(0, 0, 255, 0.826);
+        font-weight: 500;
+       }
+       
+
+       .password-container{
+    position: relative;
+    width: 100%;
+}
+
+.password-container input{
+    width: 100%;
+    padding-right: 40px;
+}
+
+.toggle-password{
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 16px;
+    user-select: none;
+}
+
+</style>
+<body>
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<Div class="login">
+  <h2>Login</h2>
+  <hr><br>
+  <form method="POST">
+    <input type="email" name="email" placeholder="Email" required><br><br>
+    <div class="password-container">
+           <input type="password" name="password" id="password" placeholder="Password" required>
+           <span class="toggle-password" onclick="togglePassword()"><img src="/static/img/view.png" alt="eye" height="18px" title="See Password"></span>
+     </div>
+   <br>
+    
+    {% if error %}
+        <p style="color: rgba(255, 0, 0, 0.853); margin-top: -5px; margin-bottom: 6px; background-color: rgba(192, 192, 192, 0.282); height: 35px; border: 0.2px solid rgba(255, 0, 0, 0.527); border-radius: 5px; font-weight: 500; padding: 5px;">
+            {{ error }}
+        </p>
+    {% endif %}
+    <button type="submit">Login</button>
+    
+  </form>
+
+  <p style="color: black;">New user? <a href="/register" style="color:rgba(0, 0, 255, 0.719);">Register</a></p>
+  </Div>
+  <script>
+function togglePassword() {
+    var passwordField = document.getElementById("password");
+
+    if (passwordField.type === "password") {
+        passwordField.type = "text";
+    } else {
+        passwordField.type = "password";
+    }
+}
+</script>
+
+
+{% endblock %}
+</body>
+</html>

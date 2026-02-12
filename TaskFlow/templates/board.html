@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Task Board</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <svg style="display: none;">
+    <defs>
+      <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" style="stop-color:#10b981"/>
+        <stop offset="100%" style="stop-color:#34d399"/>
+      </linearGradient>
+    </defs>
+  </svg>
+</head>
+<body>
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashb">
+
+<div class="sidebar">
+<div class="sidebarbuts1">
+<a href="/" style="text-decoration: none;"><button class="sidebarbut feature-btn"><img src="/static/img/home.png" alt="home" height="16px" style="margin-right: 10px;" id="imgmem1">Home</button></a>
+<button id="membersBtn" class="sidebarbut feature-btn"><img src="/static/img/add-group-white.png" alt="add-member" height="16px" style="margin-right: 10px;" id="imgmem">Members</button>
+
+
+  <div id="memberModal" class="modal">
+  <div class="modal-box">
+    <h3 style="font-size: 25px; text-align: center; margin-bottom: 10px; color: rgba(0, 0, 0, 0.802);">Members</h3>
+    <hr><br>
+
+   
+    <div class="member-add">
+      <input type="email" name="email" id="memberEmail" placeholder="Enter email" required>
+      <select id="memberRole">
+        <option value="Admin">Admin</option>
+        <option value="Editor">Editor</option>
+        
+      </select>
+      <button onclick="addMember()" title="Add member">Add</button>
+    </div>
+
+    
+    <ul id="memberList"></ul>
+
+    <button class="close-btn" onclick="closeModal()" title="Close popup">Close</button>
+  </div>
+  </div>
+
+<!-- Progress Modal -->
+<div id="progressModal" class="modal">
+  <div class="modal-box progress-modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 25px; color: rgba(0, 0, 0, 0.841);">Project Progress</h3>
+      <button class="close-btn" onclick="closeProgressModal()">✖</button>
+    </div>
+    <hr>
+    <div class="progress-content">
+      <div class="big-progress-circle">
+        <svg viewBox="0 0 100 100">
+          <circle class="progress-bg" cx="50" cy="50" r="45"/>
+          <circle class="progress-fill" id="progressCircle" cx="50" cy="50" r="45"/>
+        </svg>
+        <div class="progress-center">
+          <span class="progress-percent" id="progressPercent">{{ progress_percent }}%</span>
+          <span class="progress-label">Complete</span>
+        </div>
+      </div><br>
+      <div class="progress-stats">
+        <div class="stat-item">
+          <span class="stat-icon"><img src="/static/img/task222.png" alt="total task img" height="32px"></span>
+          <span class="stat-value" id="totalTasks">{{ total_tasks }}</span>
+          <span class="stat-label">Total Tasks</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon"><img src="/static/img/completed22.png" alt="completed img" height="32px"></span>
+          <span class="stat-value" id="completedTasks">{{ completed_tasks }}</span>
+          <span class="stat-label">Completed</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon"><img src="/static/img/hourglass.png" alt="reamaing img" height="32px"></span>
+          <span class="stat-value" id="remainingTasks">{{ total_tasks - completed_tasks }}</span>
+          <span class="stat-label">Remaining</span>
+        </div>
+      </div>
+      <div class="progress-bar-container full-width">
+        <div class="progress-bar" id="progressBar" style="width: {{ progress_percent }}&#37;">
+          <span class="progress-text" id="progressText">{{ progress_percent }}&#37;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Deadline Modal -->
+<div id="deadlineModal" class="modal">
+  <div class="modal-box deadline-modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 25px; color: rgba(0, 0, 0, 0.831);">Deadline Tracker</h3>
+      <button class="close-btn" onclick="closeDeadlineModal()">✖</button>
+    </div>
+    <hr>
+    <div class="deadline-content">
+      {% if deadline %}
+      <div class="deadline-main">
+        <div class="deadline-calendar">
+          <div class="calendar-icon"><img src="/static/img/deadlineimg2.png" alt="" style="height: 60px; margin-right: 10px; margin-bottom: -10px;"></div>
+          <div class="calendar-date">
+            <span class="date-label" style="font-size: 13px; color: rgba(18, 18, 18, 0.766);">Deadline Date</span>
+            <span class="date-value" style="font-size: 23px; color: rgba(0, 0, 0, 0.749);">{{ deadline }}</span>
+          </div>
+        </div>
+        <div class="deadline-countdown" id="deadlineCountdown">
+        </div>
+      </div>
+      <div class="deadline-timeline">
+        <h4 style="font-size: 15px; color: rgba(0, 0, 0, 0.565);">Timeline</h4>
+        <div class="timeline-bar">
+          <div class="timeline-progress" id="timelineProgress"></div>
+        </div>
+        <div class="timeline-labels">
+          <span>Today</span>
+          <span>{{ deadline }}</span>
+        </div>
+      </div>
+      <div class="deadline-notice" id="deadlineNotice"></div>
+      {% else %}
+      <div class="no-deadline-box">
+        <span class="no-deadline-icon">⚠️</span>
+        <h4>No Deadline Set</h4>
+        <p>Please set a deadline for this project.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Priority Modal -->
+<div id="priorityModal" class="modal">
+  <div class="modal-box priority-modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 25px; text-align: center; margin-bottom: 10px; color: rgba(0, 0, 0, 0.802);">AI Priority Check</h3>
+      <button class="close-btn" onclick="closePriorityModal()">✖</button>
+    </div>
+    <hr>
+    <div class="priority-content">
+      <button onclick="checkPriorities()" class="priority-analyze-btn">Analyze Task Priorities</button>
+      <div id="priorityResults" class="priority-results"></div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Task Detail Modal -->
+<div id="taskDetailModal" class="modal">
+  <div class="modal-box task-modal-box">
+    <div class="modal-header">
+      <h3 style="font-size: 25px; text-align: center; margin-bottom: 10px; color: rgba(0, 0, 0, 0.802);">Task Details</h3>
+      <button class="close-btn" onclick="closeTaskDetailModal()">✖</button>
+    </div>
+    <hr>
+    <div class="task-content">
+      <div class="task-detail-section">
+        <label>Title</label>
+        <input type="text" id="taskDetailTitle" class="task-input" placeholder="Task title">
+      </div>
+      
+      <div class="task-detail-section">
+        <label>Description</label>
+        <textarea id="taskDetailDescription" class="task-textarea" placeholder="Add a detailed description..."></textarea>
+      </div>
+
+      <div class="fileupload">
+        
+      </div>
+      
+      <div class="task-detail-section">
+        <label>Status</label>
+        <select id="taskDetailStatus" class="task-select">
+          <option value="To Do">To Do</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Done">Done</option>
+        </select>
+      </div>
+      
+      <div class="task-actions">
+        <button class="btn-save" onclick="saveTaskDetails()">Save</button>
+        <button class="btn-delete-task" onclick="deleteCurrentTask()">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<button onclick="aiAddTasks()" class="sidebarbut feature-btn">
+  <img src="/static/img/completed.png" alt="AI Add Tasks" height="16px" style="margin-right: 10px;" id="imgmem1">AI Add Tasks
+</button>
+
+<button onclick="openProgressModal()" class="sidebarbut feature-btn">
+  <img src="/static/img/work-in-progress.png" alt="Progress" height="16px" style="margin-right: 10px;" id="imgmem1">Progress
+</button>
+
+<button onclick="openDeadlineModal()" class="sidebarbut feature-btn">
+  <img src="/static/img/deadline.png" alt="Deadline" height="16px" style="margin-right: 10px;" id="imgmem1">Deadline
+</button>
+
+<button onclick="openPriorityModal()" class="sidebarbut feature-btn">
+  <img src="/static/img/prioritize.png" alt="Priority" height="16px" style="margin-right: 10px;" id="imgmem1">Priority
+</button>
+
+
+</div>
+</div>
+
+
+
+
+<div class="tasksc" id="tasksc">
+
+<div class="titlep">
+<h4 id="taskTitle" style="font-weight: 650;">{{ project_title }}</h4>
+
+</div>
+
+<div class="board">
+
+  
+  <div class="list" data-status="To Do" ondragover="allowDrop(event)" ondrop="dropAITask(event, 'To Do')">
+    <h3>To Do</h3>
+    <div class="cards" id="todo"></div>
+    <div class="add-card" onclick="showInput(this)">+ Add a card</div>
+    <div class="add-input">
+      <textarea rows="2" placeholder="Enter title"></textarea>
+      <button class="add-but" onclick="addTask(this,'To Do')" style="background-color: #0079bf;">Add</button>
+      <button class="cancel-but" onclick="cancelAdd(this)" style="background-color: #d7d7d7; color: black; text-align: center;">Cancel</button>
+    </div>
+  </div>
+
+   
+  <div class="list" data-status="In Progress" ondragover="allowDrop(event)" ondrop="dropAITask(event, 'In Progress')">
+    <h3>In Progress</h3>
+    <div class="cards" id="progress"></div>
+    <div class="add-card" onclick="showInput(this)">+ Add a card</div>
+    <div class="add-input">
+      <textarea rows="2"></textarea>
+      <button onclick="addTask(this,'In Progress')" class="add-but" style="background-color: #0079bf;">Add</button>
+      <button class="cancel-but" onclick="cancelAdd(this)" style="background-color: #d7d7d7; color: black; text-align: center;">Cancel</button>
+    </div>
+  </div>
+
+   
+  <div class="list" data-status="Done" ondragover="allowDrop(event)" ondrop="dropAITask(event, 'Done')">
+    <h3>Done</h3>
+    <div class="cards" id="done"></div>
+    <div class="add-card" onclick="showInput(this)">+ Add a card</div>
+    <div class="add-input">
+      <textarea rows="2"></textarea>
+      <button onclick="addTask(this,'Done')" class="add-but" style="background-color: #0079bf;">Add</button>
+      <button class="cancel-but" onclick="cancelAdd(this)" style="background-color: #d7d7d7; color: black; text-align: center;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+</div>
+
+
+<div id="aiPanel" class="ai-panel hidden">
+  <div class="ai-header">
+    <h3>🤖 AI Suggested Tasks</h3>
+    <button onclick="closeAIPanel()" class="aibutc">✖</button>
+  </div>
+  <div class="ai-subtitle">Drag tasks to any column</div>
+  <div id="aiTaskList" class="ai-task-list">
+  </div>
+</div>
+
+
+<script>
+const PROJECT_ID = {{ project_id }};
+const PROJECT_TEMPLATE = "{{ template }}" || "template-co";
+
+// Set the template class on the board container
+document.addEventListener("DOMContentLoaded", () => {
+  const board = document.getElementById("tasksc");
+  if (board) {
+    board.classList.add(PROJECT_TEMPLATE);
+  }
+});
+const DEADLINE_DATE = "{{ deadline }}";
+let currentTaskId = null;
+let taskPollingInterval = null;
+
+// Get column elements
+const todo = document.getElementById("todo");
+const progress = document.getElementById("progress");
+const done = document.getElementById("done");
+
+console.log('Board elements:', { todo, progress, done, PROJECT_ID });
+
+function showInput(btn){ btn.style.display="none"; btn.nextElementSibling.style.display="flex"; }
+
+
+function editTask(btn){ const card = btn.closest(".card"); openTaskDetail(card.dataset.id, card.dataset.title, card.dataset.description || ""); }
+function deleteTask(id){ if(!confirm("Delete this task?")) return; fetch("/delete-task",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})}).then(loadTasks); }
+
+function addTask(btn,status){
+  const val = btn.previousElementSibling.value.trim(); 
+  if(!val) return;
+  
+  console.log('Adding task:', val, 'to status:', status, 'project:', PROJECT_ID);
+  
+  fetch("/add-task", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({title:val, status:status, project_id:PROJECT_ID})
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log('Task added:', data);
+    loadTasks();
+    updateProgressSafe();
+  })
+  .catch(err => console.error('Error adding task:', err));
+  
+  btn.previousElementSibling.value="";
+  btn.parentElement.style.display="none";
+  btn.parentElement.previousElementSibling.style.display="block";
+}
+ 
+ function cancelAdd(btn) {
+  const inputBox = btn.closest(".add-input");
+  inputBox.style.display = "none";
+  inputBox.querySelector("textarea").value = "";
+  inputBox.previousElementSibling.style.display = "block";
+}
+
+function openAdd(btn) {
+  btn.style.display = "none";
+  const inputBox = btn.nextElementSibling;
+  inputBox.style.display = "flex";
+  inputBox.querySelector("textarea").focus();
+}
+
+// Real-time polling for updates
+function startPolling() {
+  // Poll every 3 seconds for updates
+  taskPollingInterval = setInterval(() => {
+    try {
+      loadTasks();
+      updateProgressSafe();
+    } catch (e) {
+      console.error('Polling error:', e);
+    }
+  }, 3000);
+}
+
+function stopPolling() {
+  if (taskPollingInterval) {
+    clearInterval(taskPollingInterval);
+  }
+}
+
+function loadTasks(){
+  // Re-fetch column elements each time
+  const todoEl = document.getElementById("todo");
+  const progressEl = document.getElementById("progress");
+  const doneEl = document.getElementById("done");
+  
+  if (!todoEl || !progressEl || !doneEl) {
+    console.error('Column elements not found:', { todo: !!todoEl, progress: !!progressEl, done: !!doneEl });
+    return;
+  }
+  
+  console.log('Loading tasks for project:', PROJECT_ID);
+  fetch(`/get-tasks/${PROJECT_ID}`)
+    .then(r => r.json())
+    .then(tasks => {
+      console.log('Tasks loaded:', tasks.length);
+      todoEl.innerHTML=""; 
+      progressEl.innerHTML=""; 
+      doneEl.innerHTML="";
+      
+      if (tasks.length === 0) {
+        console.log('No tasks found for this project');
+        return;
+      }
+      
+      tasks.forEach(t => {
+        console.log('Creating card for:', t.title, t.status);
+        const card = createCard(t);
+        if(t.status === "To Do") todoEl.appendChild(card);
+        if(t.status === "In Progress") progressEl.appendChild(card);
+        if(t.status === "Done") doneEl.appendChild(card);
+      });
+    })
+    .catch(e => console.error('Load tasks error:', e));
+}
+
+function updateProgressSafe() {
+  // Only update if progress elements exist
+  const progressPercent = document.getElementById("progressPercent");
+  if (!progressPercent) return; 
+  
+  fetch(`/project-progress/${PROJECT_ID}`)
+    .then(r => r.json())
+    .then(data => {
+      const percent = data.percent;
+      const el = document.getElementById("progressPercent");
+      if (el) el.textContent = percent + "%";
+      
+      const bar = document.getElementById("progressBar");
+      if (bar) bar.style.width = percent + "%";
+      
+      const text = document.getElementById("progressText");
+      if (text) text.textContent = percent + "%";
+      
+      const total = document.getElementById("totalTasks");
+      if (total) total.textContent = data.total;
+      
+      const completed = document.getElementById("completedTasks");
+      if (completed) completed.textContent = data.done;
+      
+      const remaining = document.getElementById("remainingTasks");
+      if (remaining) remaining.textContent = data.total - data.done;
+      
+      const circle = document.getElementById("progressCircle");
+      if (circle) {
+        const circumference = 2 * Math.PI * 45;
+        const offset = circumference - (percent / 100) * circumference;
+        circle.style.strokeDasharray = circumference + " " + circumference;
+        circle.style.strokeDashoffset = offset;
+      }
+    })
+    .catch(e => console.error('Progress update error:', e));
+}
+
+
+["todo","progress","done"].forEach(id => {
+  const cards = document.getElementById(id);
+  const list = cards.closest(".list");
+
+  cards.addEventListener("dragover", e => {
+    e.preventDefault();
+    list.classList.add("drag-over");
+  });
+
+  cards.addEventListener("dragleave", e => {
+    if (!cards.contains(e.relatedTarget)) {
+      list.classList.remove("drag-over");
+    }
+  });
+
+  cards.addEventListener("drop", e => {
+    e.preventDefault();
+    list.classList.remove("drag-over");
+
+    const tid = e.dataTransfer.getData("id");
+    const status = list.dataset.status;
+
+    fetch("/update-status", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ id: tid, status })
+    }).then(() => {
+      loadTasks();
+      updateProgressSafe();
+    });
+  });
+});
+
+
+let draggedCard = null;
+let placeholder = document.createElement("div");
+placeholder.className = "drag-placeholder";
+
+document.addEventListener("dragstart", e => {
+  const card = e.target.closest(".card");
+  if (!card) return;
+
+  draggedCard = card;
+  card.classList.add("dragging");
+
+  setTimeout(() => {
+    card.style.display = "none";
+  }, 0);
+});
+
+document.addEventListener("dragend", () => {
+  if (!draggedCard) return;
+
+  draggedCard.style.display = "block";
+  draggedCard.classList.remove("dragging");
+  placeholder.remove();
+  draggedCard = null;
+});
+
+
+
+document.querySelectorAll(".cards").forEach(container => {
+
+  container.addEventListener("dragover", e => {
+    e.preventDefault();
+    const list = container.closest(".list");
+    list.classList.add("drag-over");
+
+    if (!container.contains(placeholder)) {
+      container.appendChild(placeholder);
+    }
+  });
+
+  container.addEventListener("dragleave", e => {
+    if (!container.contains(e.relatedTarget)) {
+      container.closest(".list").classList.remove("drag-over");
+      placeholder.remove();
+    }
+  });
+
+  container.addEventListener("drop", e => {
+    e.preventDefault();
+
+    const list = container.closest(".list");
+    list.classList.remove("drag-over");
+
+    container.appendChild(draggedCard);
+    placeholder.remove();
+
+    const status = list.dataset.status;
+    const id = draggedCard.dataset.id;
+
+    fetch("/update-status", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ id, status })
+    }).then(() => {
+      loadTasks();
+      updateProgressSafe();
+    });
+  });
+});
+
+
+
+
+function createCard(task) {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.draggable = true;
+  card.dataset.id = task.id;
+  card.dataset.title = task.title;
+  card.dataset.description = task.description || "";
+
+  card.innerHTML = `
+    <div class="tick ${task.status === "Done" ? "done" : ""}"></div>
+    <div class="card-title">${task.title}</div>
+    <div class="actions">
+      <button onclick="editTask(this)">
+        <img src="/static/img/edit.png" alt="edit" id="buted">
+      </button>
+      <button onclick="deleteTask(${task.id})">
+        <img src="/static/img/bin.png" alt="bin" id="buted">
+      </button>
+    </div>
+  `;
+
+  const tick = card.querySelector(".tick");
+  const title = card.querySelector(".card-title");
+
+
+  if (task.status === "Done") {
+    card.classList.add("completed");
+    title.style.textDecoration = "line-through";
+  }
+
+  // Click on card to open detail
+  card.addEventListener("dblclick", () => {
+    openTaskDetail(task.id, task.title, task.description || "");
+  });
+
+  tick.addEventListener("click", e => {
+    e.stopPropagation();
+    const cardEl = e.target.closest(".card");
+    const done = !cardEl.classList.contains("completed");
+    cardEl.classList.toggle("completed", done);
+    tick.classList.toggle("done", done);
+    title.style.textDecoration = done ? "line-through" : "none";
+    
+    const newStatus = done ? "Done" : "To Do";
+    
+    fetch("/update-status", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        id: task.id,
+        status: newStatus
+      })
+    }).then(() => {
+      loadTasks();
+      updateProgressSafe();
+    });
+  });
+
+
+  card.addEventListener("dragstart", e => {
+    card.classList.add("dragging");
+    e.dataTransfer.setData("id", task.id);
+  });
+
+  card.addEventListener("dragend", () => {
+    card.classList.remove("dragging");
+  });
+
+  return card;
+}
+
+
+// Task Detail Modal Functions
+function openTaskDetail(taskId, title, description) {
+  currentTaskId = taskId;
+  document.getElementById("taskDetailTitle").value = title;
+  document.getElementById("taskDetailDescription").value = description;
+  
+  // Get current status from the task
+  fetch(`/get-tasks/${PROJECT_ID}`)
+    .then(r => r.json())
+    .then(tasks => {
+      const task = tasks.find(t => t.id == taskId);
+      if (task) {
+        document.getElementById("taskDetailStatus").value = task.status;
+      }
+    });
+  
+  document.getElementById("taskDetailModal").style.display = "flex";
+}
+
+function closeTaskDetailModal() {
+  currentTaskId = null;
+  document.getElementById("taskDetailModal").style.display = "none";
+}
+
+function saveTaskDetails() {
+  if (!currentTaskId) return;
+  
+  const title = document.getElementById("taskDetailTitle").value.trim();
+  const description = document.getElementById("taskDetailDescription").value.trim();
+  const status = document.getElementById("taskDetailStatus").value;
+  
+  fetch("/update-task", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id: currentTaskId,
+      title: title,
+      description: description
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      // Also update status if changed
+      fetch("/update-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: currentTaskId,
+          status: status
+        })
+      })
+      .then(() => {
+        closeTaskDetailModal();
+        loadTasks();
+        updateProgressSafe();
+      });
+    }
+  });
+}
+
+function deleteCurrentTask() {
+  if (!currentTaskId) return;
+  if (!confirm("Delete this task?")) return;
+  
+  fetch("/delete-task", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: currentTaskId })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (data.success) {
+      closeTaskDetailModal();
+      loadTasks();
+      updateProgressSafe();
+    }
+  });
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const board = document.getElementById("tasksc");
+  const template = localStorage.getItem("selectedBoardTemplate");
+
+  if (template) {
+    board.classList.add(template);
+  } else {
+    board.classList.add("template-co");
+  }
+  
+  // Initialize progress circle
+  updateProgressSafe();
+  
+  // Start real-time polling
+  startPolling();
+  
+  // Load tasks immediately
+  loadTasks();
+});
+
+const modal = document.getElementById("memberModal");
+
+document.getElementById("membersBtn").onclick = () => {
+  modal.style.display = "flex";
+};
+
+function closeModal() {
+  modal.style.display = "none";
+}
+
+// Progress Modal functions
+function openProgressModal() {
+  updateProgressSafe();
+  document.getElementById("progressModal").style.display = "flex";
+}
+
+function closeProgressModal() {
+  document.getElementById("progressModal").style.display = "none";
+}
+
+// Deadline Modal functions
+function openDeadlineModal() {
+  calculateDeadline();
+  document.getElementById("deadlineModal").style.display = "flex";
+}
+
+function closeDeadlineModal() {
+  document.getElementById("deadlineModal").style.display = "none";
+}
+
+// Priority Modal functions
+function openPriorityModal() {
+  document.getElementById("priorityModal").style.display = "flex";
+}
+
+function closePriorityModal() {
+  document.getElementById("priorityModal").style.display = "none";
+}
+
+
+let members = [];
+
+function addMember() {
+  const email = document.getElementById("memberEmail").value;
+  const role = document.getElementById("memberRole").value;
+
+  fetch("/add-member", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      project_id: projectId,
+      email: email,
+      role: role
+    })
+  })
+  .then(() => loadMembers());
+  
+
+  document.getElementById("memberEmail").value = "";
+}
+
+
+
+function removeMember(id) {
+  fetch("/remove-member", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id })
+  })
+  .then(() => loadMembers());
+}
+
+
+
+const projectId = document.body.dataset.projectId || PROJECT_ID;
+
+function loadMembers() {
+  fetch(`/get-members/${projectId || PROJECT_ID}`)
+    .then(res => res.json())
+    .then(data => {
+      members = data;
+      renderMembers();
+    });
+}
+
+
+
+document.addEventListener("DOMContentLoaded", loadMembers);
+
+function renderMembers() {
+  const list = document.getElementById("memberList");
+  list.innerHTML = "";
+
+  members.forEach(m => {
+    list.innerHTML += `
+      <li class="member-item">
+        <span>${m.email}</span>
+        <span class="member-role">${m.role}</span>
+        <button class="remove-btn" onclick="removeMember(${m.id})" title="Remove Member">✖</button>
+      </li>
+    `;
+  });
+}
+
+
+// AI Panel Functions
+function aiAddTasks() {
+  const taskTitle = document.getElementById("taskTitle").innerText;
+  
+  // Show loading
+  document.getElementById("aiTaskList").innerHTML = '<div class="loading-indicator"><span class="loading-spinner"></span><span>AI is generating tasks...</span></div>';
+  document.getElementById("aiPanel").classList.remove("hidden");
+  
+  fetch("/ai/break-task", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: taskTitle,
+      project_id: PROJECT_ID   
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (!data.success) {
+      console.error(data.error);
+      document.getElementById("aiTaskList").innerHTML = "<p class='no-ai-tasks'>Failed to generate tasks</p>";
+      return;
+    }
+
+    const list = document.getElementById("aiTaskList");
+    list.innerHTML = "";
+
+    if (data.tasks.length === 0) {
+      list.innerHTML = "<p class='no-ai-tasks'>No tasks generated. Try a different project title.</p>";
+      return;
+    }
+
+    // Show tasks in AI panel for drag & drop
+    data.tasks.forEach((task, index) => {
+      const div = document.createElement("div");
+      div.className = "ai-task";
+      div.draggable = true;
+      div.dataset.taskTitle = task;
+      div.dataset.taskIndex = index;
+      
+      div.innerHTML = `
+        <div class="ai-task-content">
+          <span class="ai-task-icon">📋</span>
+          <span class="ai-task-title">${task}</span>
+        </div>
+        <span class="ai-drag-hint">→</span>
+      `;
+
+      div.addEventListener("dragstart", e => {
+        e.dataTransfer.setData("text/plain", task);
+        e.dataTransfer.setData("source", "ai-panel");
+        div.classList.add("dragging");
+      });
+
+      div.addEventListener("dragend", () => {
+        div.classList.remove("dragging");
+      });
+
+      list.appendChild(div);
+    });
+  })
+  .catch(err => {
+    console.error('AI request failed:', err);
+    document.getElementById("aiTaskList").innerHTML = "<p class='no-ai-tasks'>Failed to connect to AI service</p>";
+  });
+}
+
+function closeAIPanel() {
+  document.getElementById("aiPanel").classList.add("hidden");
+}
+
+// Allow dropping on columns
+function allowDrop(e) {
+  e.preventDefault();
+}
+
+// Handle dropping AI task on column
+function dropAITask(e, status) {
+  e.preventDefault();
+  const taskTitle = e.dataTransfer.getData("text/plain");
+  const source = e.dataTransfer.getData("source");
+  
+  if (source === "ai-panel" && taskTitle) {
+    fetch("/add-task", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: taskTitle,
+        status: status,
+        project_id: PROJECT_ID
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        loadTasks();
+        updateProgressSafe();
+        
+        const aiTasks = document.querySelectorAll("#aiTaskList .ai-task");
+        aiTasks.forEach(task => {
+          if (task.dataset.taskTitle === taskTitle) {
+            task.style.opacity = "0.5";
+            task.style.pointerEvents = "none";
+          }
+        });
+      }
+    });
+  }
+}
+
+// Calculate Deadline
+function calculateDeadline() {
+  const deadlineDate = DEADLINE_DATE;
+  if (!deadlineDate) return;
+  
+  const today = new Date();
+  const deadline = new Date(deadlineDate);
+  const diffTime = deadline - today;
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  const countdownEl = document.getElementById("deadlineCountdown");
+  const noticeEl = document.getElementById("deadlineNotice");
+  const timelineEl = document.getElementById("timelineProgress");
+  
+  if (countdownEl) {
+    if (diffDays > 0) {
+      countdownEl.innerHTML = `
+        <div class="countdown-box">
+          <span class="countdown-number">${diffDays}</span>
+          <span class="countdown-label">Days Left</span>
+        </div>
+      `;
+      noticeEl.innerHTML = `<div class="notice success">You're on track! ${diffDays} days remaining.</div>`;
+    } else if (diffDays === 0) {
+      countdownEl.innerHTML = `
+        <div class="countdown-box urgent">
+          <span class="countdown-number">0</span>
+          <span class="countdown-label">Hours Left</span>
+        </div>
+      `;
+      noticeEl.innerHTML = `<div class="notice urgent">⚠️ Deadline is today! Complete your tasks!</div>`;
+    } else {
+      countdownEl.innerHTML = `
+        <div class="countdown-box overdue">
+          <span class="countdown-number">${Math.abs(diffDays)}</span>
+          <span class="countdown-label">Days Overdue</span>
+        </div>
+      `;
+      noticeEl.innerHTML = `<div class="notice overdue">⚠️ This project is ${Math.abs(diffDays)} days overdue!</div>`;
+    }
+  }
+  
+  if (timelineEl && diffDays > 0) {
+    const totalDays = diffDays + 1;
+    const todayPercent = 100 - ((diffDays / totalDays) * 100);
+    timelineEl.style.width = Math.min(todayPercent, 100) + "%";
+  }
+}
+
+// AI Priority Check function
+function checkPriorities() {
+  fetch("/ai/prioritize-tasks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ project_id: PROJECT_ID })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if (!data.success) {
+      alert("AI priority check failed");
+      return;
+    }
+    
+    const resultsDiv = document.getElementById("priorityResults");
+    resultsDiv.innerHTML = "";
+    
+    if (data.tasks.length === 0) {
+      resultsDiv.innerHTML = "<p class='no-tasks'>No tasks to analyze. Add some tasks first!</p>";
+      return;
+    }
+    
+    const highPriority = data.tasks.filter(t => t.priority === "High");
+    const mediumPriority = data.tasks.filter(t => t.priority === "Medium");
+    const lowPriority = data.tasks.filter(t => t.priority === "Low");
+    
+    let html = `<div class="priority-summary">
+      <span class="badge high">🔴 High: ${highPriority.length}</span>
+      <span class="badge medium">🟡 Medium: ${mediumPriority.length}</span>
+      <span class="badge low">🟢 Low: ${lowPriority.length}</span>
+    </div>`;
+    
+    html += "<div class='priority-list'>";
+    
+    if (highPriority.length > 0) {
+      html += "<h4>🔴 High Priority Tasks</h4>";
+      highPriority.forEach(t => {
+        html += `<div class="priority-item high"><span class="task-name">${t.title}</span><span class="task-status">${t.status}</span></div>`;
+      });
+    }
+    
+    if (mediumPriority.length > 0) {
+      html += "<h4>🟡 Medium Priority Tasks</h4>";
+      mediumPriority.forEach(t => {
+        html += `<div class="priority-item medium"><span class="task-name">${t.title}</span><span class="task-status">${t.status}</span></div>`;
+      });
+    }
+    
+    if (lowPriority.length > 0) {
+      html += "<h4>🟢 Low Priority Tasks</h4>";
+      lowPriority.forEach(t => {
+        html += `<div class="priority-item low"><span class="task-name">${t.title}</span><span class="task-status">${t.status}</span></div>`;
+      });
+    }
+    
+    html += "</div>";
+    resultsDiv.innerHTML = html;
+  });
+}
+
+
+window.onload = () => {
+  console.log('Window loaded');
+  console.log('Checking elements:', { todo, progress, done });
+  
+  if (todo && progress && done) {
+    loadTasks();
+  } else {
+    console.error('Column elements not found!');
+  }
+  loadMembers();
+};
+</script>
+
+
+{% endblock %}
+
+</body>
+</html>
